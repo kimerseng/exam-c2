@@ -1,11 +1,21 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import products from "../assets/data/products.json";
+import { getProducts } from "../api/product"; 
 
 export default function Products() {
-  const items = products;
+  const [productList, setProductList] = useState([]); 
+
+  useEffect(() => {
+    async function fetchProducts() {
+      const data = await getProducts(); 
+      setProductList(data); 
+    }
+
+    fetchProducts();
+  }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 px-2 sm:px-0">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Products</h1>
@@ -20,32 +30,39 @@ export default function Products() {
         </Link>
       </div>
 
-      <div className="grid gap-4">
-        {items.map((p) => (
+      <div className="space-y-3">
+        {productList.slice(0,12).map((p) => (
           <Link
             key={p.id}
             to={`/products/${p.id}`}
-            className="rounded-xl border bg-white p-4 hover:shadow-sm transition"
+            className="flex flex-row md:flex-col items-start md:items-start rounded-2xl border bg-white p-4 hover:shadow-sm transition gap-4"
           >
-            <img
-              src={p.images?.[0] ?? "https://placehold.co/600x400"}
-              alt={p.title}
-              className="h-40 w-full rounded-lg object-cover"
-              loading="lazy"
-            />
-            <div className="mt-3 flex items-start justify-between gap-3">
-              <div>
-                <div className="font-medium line-clamp-1">{p.title}</div>
-                <div className="text-sm text-slate-600 line-clamp-1">
-                  {p.category?.name}
-                </div>
-              </div>
-              <div className="shrink-0 font-semibold">${p.price}</div>
+            {/* Image */}
+            <div className="flex-shrink-0 w-32 md:w-full">
+              <img
+                src={p.images?.[0] ?? "https://placehold.co/600x400"}
+                alt={p.title}
+                className="w-full aspect-[3/1.5] rounded-lg object-cover"
+                loading="lazy"
+              />
             </div>
 
-            <p className="mt-2 text-sm text-slate-600 line-clamp-2">
-              {p.description}
-            </p>
+            {/* Details */}
+            <div className="flex-1 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="font-medium line-clamp-1">{p.title}</div>
+                  <div className="text-sm text-slate-600 line-clamp-1">
+                    {p.category?.name}
+                  </div>
+                </div>
+                <div className="shrink-0 font-semibold">${p.price}</div>
+              </div>
+
+              <p className="mt-2 text-sm text-slate-600 line-clamp-3">
+                {p.description}
+              </p>
+            </div>
           </Link>
         ))}
       </div>

@@ -1,16 +1,45 @@
 import { Link } from "react-router-dom";
 import products from "../assets/data/products.json";
+import { useEffect, useState } from "react";
+import { getProducts } from "../api/product";
 
 export default function Home() {
+   const [featured, setFeatured] = useState([]);
+   const [categories, setCategories] = useState([]);
   const items = products;
 
   // Featured: first 4 items (simple + predictable for practice)
-  const featured = items.slice(0, 4);
+  // const featured = items.slice(0, 4);
+  
+  useEffect(() => {
+    async function fetchProducts() {
+      const data = await getProducts();
+      setFeatured(data);
+    }
+
+    fetchProducts();
+  }, []);
 
   // Categories: unique by category.id
-  const categories = Array.from(
-    new Map(items.map((p) => [p.category.id, p.category])).values()
-  );
+  // const categories = Array.from(
+  //   new Map(items.map((p) => [p.category.id, p.category])).values()
+  // );
+  useEffect(() => {
+    async function fetchCategory() {
+      try {
+        const response = await fetch("https://api.escuelajs.co/api/v1/categories");
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        setCategories(data);
+      } catch (err) {
+        console.error("Failed to fetch Category:", err);
+      }
+    }
+
+    fetchCategory();
+  }, []);
 
   // Latest: sort by creationAt desc, take 4
   const latest = [...items]
@@ -57,18 +86,18 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="space-y-3 gap-4">
-            {featured.map((p) => (
+         <div className="grid grid-cols-3 gap-4">
+            {featured.slice(0, 3).map((p) => (
               <Link
                 key={p.id}
                 to={`/products/${p.id}`}
                 className="block rounded-2xl border bg-white p-4 hover:shadow-sm transition"
               >
-                <div className="flex gap-3">
+                <div className="flex flex-col gap-3">
                   <img
                     src={p.images?.[0] ?? "https://placehold.co/600x400"}
                     alt={p.title}
-                    className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                    className=" w-[100%] shrink-0 rounded-xl object-cover"
                     loading="lazy"
                   />
                   <div className="min-w-0 flex-1">
@@ -96,26 +125,26 @@ export default function Home() {
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">Categories</h2>
 
-          <div className="space-y-3">
-            {categories.map((c) => (
-              <Link
-                key={c.id}
-                to="/products"
-                className="flex items-center gap-3 rounded-2xl border bg-white p-4 hover:bg-slate-50 transition"
-              >
-                <img
-                  src={c.image}
-                  alt={c.name}
-                  className="h-12 w-12 rounded-xl object-cover"
-                  loading="lazy"
-                />
-                <div className="min-w-0">
-                  <div className="truncate font-medium">{c.name}</div>
-                  <div className="text-xs text-slate-600">Tap to browse</div>
-                </div>
-              </Link>
-            ))}
+           <div className="space-y-3">
+      {categories.slice(0, 4).map((c) => (
+        <Link
+          key={c.id}
+          to={`/products?category=${c.id}`} // pass category ID if needed
+          className="flex items-center gap-3 rounded-2xl border bg-white p-4 hover:bg-slate-50 transition"
+        >
+          <img
+            src={c.image}
+            alt={c.name}
+            className="h-12 w-12 rounded-xl object-cover"
+            loading="lazy"
+          />
+          <div className="min-w-0">
+            <div className="truncate font-medium">{c.name}</div>
+            <div className="text-xs text-slate-600">Tap to browse</div>
           </div>
+        </Link>
+      ))}
+    </div>
         </section>
 
         {/* Latest Products */}
